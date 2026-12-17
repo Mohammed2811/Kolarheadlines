@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kolar Headlines Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #f4f6f8;
+      color: #1f2937;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      padding: 28px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    h2, h3 { margin-top: 0; }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    input, textarea {
+      border: 1px solid #d1d5db;
+    }
+    textarea { min-height: 140px; resize: vertical; }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button.secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+      width: auto;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .status {
+      font-size: 14px;
+      margin-top: 4px;
+      min-height: 20px;
+    }
+    .error { color: #dc2626; }
+    .success { color: #16a34a; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Login Section -->
+    <div id="login-section">
+      <h2>Kolar Headlines — Admin Login</h2>
+      <input type="email" id="email" placeholder="Admin Email" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button onclick="login()">Login</button>
+      <div id="login-status" class="status"></div>
+    </div>
+
+    <!-- Upload Section (hidden until authenticated) -->
+    <div id="admin-section" class="hidden">
+      <div class="header-row">
+        <h3 style="margin: 0;">Upload News</h3>
+        <button class="secondary" onclick="logout()">Logout</button>
+      </div>
+      <input type="text" id="title" placeholder="Headline" required />
+      <textarea id="content" placeholder="Write the news article here..." required></textarea>
+      <button id="save-btn" onclick="upload()">Publish News</button>
+      <div id="upload-status" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const loginSection = document.getElementById("login-section");
+    const adminSection = document.getElementById("admin-section");
+    const loginStatus = document.getElementById("login-status");
+    const uploadStatus = document.getElementById("upload-status");
+
+    // Check existing session on page load
+    async function checkSession() {
+      const { data: { session } } = await db.auth.getSession();
+      toggleView(!!session);
+    }
+
+    function toggleView(isLoggedIn) {
+      loginSection.classList.toggle("hidden", isLoggedIn);
+      adminSection.classList.toggle("hidden", !isLoggedIn);
+    }
+
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      loginStatus.textContent = "Logging in...";
+      loginStatus.className = "status";
+
+      const { error } = await db.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        loginStatus.textContent = error.message;
+        loginStatus.className = "status error";
+      } else {
+        loginStatus.textContent = "";
+        toggleView(true);
+      }
+    }
+
+    async function logout() {
+      await db.auth.signOut();
+      toggleView(false);
+    }
+
+    async function upload() {
+      const title = document.getElementById("title").value.trim();
+      const content = document.getElementById("content").value.trim();
+      const btn = document.getElementById("save-btn");
+
+      if (!title || !content) {
+        uploadStatus.textContent = "Please enter both a headline and content.";
+        uploadStatus.className = "status error";
+        return;
+      }
+
+      btn.disabled = true;
+      uploadStatus.textContent = "Saving...";
+      uploadStatus.className = "status";
+
+      const { error } = await db
+        .from("news")
+        .insert([{ title, content }]);
+
+      btn.disabled = false;
+
+      if (error) {
+        uploadStatus.textContent = "Error: " + error.message;
+        uploadStatus.className = "status error";
+      } else {
+        uploadStatus.textContent = "News published successfully!";
+        uploadStatus.className = "status success";
+        document.getElementById("title").value = "";
+        document.getElementById("content").value = "";
+      }
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
