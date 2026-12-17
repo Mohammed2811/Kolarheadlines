@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kolar Headlines — Latest Local & State News</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+        /* Top Bar & Header */
+        header {
+            background-color: #ffffff;
+            border-bottom: 3px solid #c62828;
+            padding: 20px 16px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+            color: #111111;
+            text-transform: uppercase;
+        }
+        header p {
+            font-size: 0.9rem;
+            color: #666666;
+            margin-top: 4px;
+        }
+        /* Navigation */
+        nav {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 24px;
+            padding: 12px 16px;
+        }
+        nav a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        nav a:hover {
+            color: #ff5252;
+        }
+        /* Breaking News Bar */
+        .breaking-bar {
+            background-color: #c62828;
+            color: #ffffff;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .breaking-bar strong {
+            text-transform: uppercase;
+            margin-right: 8px;
+            background: #ffffff;
+            color: #c62828;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+        /* Main Container */
+        .container {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+        /* Featured Story */
+        .featured {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #c62828;
+        }
+        .tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #c62828;
+            margin-bottom: 8px;
+        }
+        .featured h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .featured p {
+            color: #444444;
+            margin-bottom: 14px;
+        }
+        .meta {
+            font-size: 0.8rem;
+            color: #777777;
+        }
+        /* News Grid */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card h3 {
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+        .card p {
+            font-size: 0.92rem;
+            color: #555555;
+            margin-bottom: 14px;
+        }
+        /* Footer */
+        footer {
+            background-color: #1a1a1a;
+            color: #aaaaaa;
+            text-align: center;
+            padding: 20px 16px;
+            margin-top: 40px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Kolar Headlines</h1>
+        <p>Trusted Local, District & Karnataka News</p>
+    </header>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">Kolar</a>
+        <a href="#">KGF</a>
+        <a href="#">Karnataka</a>
+        <a href="#">National</a>
+        <a href="#">Sports</a>
+    </nav>
+
+    <div class="breaking-bar">
+        <strong>Breaking</strong> Replace this text with your latest breaking headline or district update.
+    </div>
+
+    <main class="container">
+        <article class="featured">
+            <span class="tag">Top Story</span>
+            <h2>Main Headline Goes Here — Clear, Direct, and Informative</h2>
+            <p>A concise two-line summary of the lead story to give readers the core takeaway immediately before clicking through to the full report.</p>
+            <div class="meta">By Editorial Desk • Just now</div>
+        </article>
+
+        <section class="news-grid">
+            <article class="card">
+                <div>
+                    <span class="tag">Kolar District</span>
+                    <h3>District Civic & Infrastructure Update</h3>
+                    <p>Brief summary of the local news story with key details and impact on residents.</p>
+                </div>
+                <div class="meta">2 hours ago</div>
+            </article>
+
+            <article class="card">
+                <div>
+                    <span class="tag">KGF</span>
+                    <h3>Community & Local Development Report</h3>
+                    <p>Brief summary covering recent events, announcements, or public notices in the area.</p>
+                </div>
+                <div class="meta">4 hours ago</div>
+            </article>
+
+            <article class="card">
+                <div>
+                    <span class="tag">Karnataka</span>
+                    <h3>State Policy & Regional Highlights</h3>
+                    <p>Key takeaways from state-level announcements affecting Kolar and neighboring districts.</p>
+                </div>
+                <div class="meta">5 hours ago</div>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2026 Kolar Headlines. All rights reserved.
+    </footer>
+
+</body>
+</html>
