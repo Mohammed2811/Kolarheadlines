@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kolar Headlines Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #f4f6f8;
+      color: #1f2937;
+      padding: 40px 16px;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      padding: 28px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    h2, h3 { margin-top: 0; }
+    input, textarea, button { width: 100%; }
+    input {
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    button:hover { background: #1d4ed8; }
+    .secondary-btn {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+    .secondary-btn:hover { background: #d1d5db; }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .status {
+      font-size: 14px;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+    .error { color: #dc2626; }
+    .success { color: #16a34a; }
+    .hidden { display: none; }
+    .link-text {
+      color: #2563eb;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: right;
+      margin-bottom: 15px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="login-section">
+      <h2>Kolar Headlines - Admin</h2>
+      <input type="email" id="email" placeholder="Admin Email" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button onclick="login()">Login</button>
+      <span class="link-text" onclick="showSection('forgot-section')">Forgot Password?</span>
+      <div id="login-status" class="status"></div>
+    </div>
+
+    <div id="forgot-section" class="hidden">
+      <h2>Reset Password</h2>
+      <input type="email" id="reset-email" placeholder="Enter Registration Email" required />
+      <button onclick="resetPassword()">Send Reset Link</button>
+      <button class="secondary-btn" onclick="showSection('login-section')">Back to Login</button>
+      <div id="forgot-status" class="status"></div>
+    </div>
+
+    <div id="admin-section" class="hidden">
+      <div class="header-row">
+        <h3 style="margin: 0;">Upload News</h3>
+        <button class="secondary-btn" style="width: auto; padding: 6px 12px; font-size: 13px;" onclick="logout()">Logout</button>
+      </div>
+
+      <input type="text" id="title" placeholder="Headline" required />
+      <textarea id="content" placeholder="Write the news article here..." required></textarea>
+      <button id="save-btn" onclick="upload()">Publish News</button>
+      <div id="upload-status" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://pyvaepucmbdkbutckymc.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_tvgywXSuv684uCq-p5iJPw_n5XIwdIo';
+    if (!window.supabase || !window.supabase.createClient) {
+      document.getElementById('login-status').textContent =
+        'Supabase library did not load. Check your internet connection and reload the page.';
+      document.getElementById('login-status').className = 'status error';
+      throw new Error('Supabase JavaScript library did not load.');
+    }
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const loginSection = document.getElementById('login-section');
+    const forgotSection = document.getElementById('forgot-section');
+    const adminSection = document.getElementById('admin-section');
+
+    const loginStatus = document.getElementById('login-status');
+    const forgotStatus = document.getElementById('forgot-status');
+    const uploadStatus = document.getElementById('upload-status');
+
+    function showSection(sectionId) {
+      loginSection.classList.add('hidden');
+      forgotSection.classList.add('hidden');
+      adminSection.classList.add('hidden');
+
+      if (sectionId === 'login-section') loginSection.classList.remove('hidden');
+      if (sectionId === 'forgot-section') forgotSection.classList.remove('hidden');
+      if (sectionId === 'admin-section') adminSection.classList.remove('hidden');
+    }
+
+    async function checkSession() {
+      try {
+        const { data, error } = await db.auth.getSession();
+        if (error) throw error;
+        showSection(data && data.session ? 'admin-section' : 'login-section');
+      } catch (err) {
+        showSection('login-section');
+        loginStatus.textContent = 'Connection error: ' + (err.message || 'Unable to reach Supabase.');
+        loginStatus.className = 'status error';
+      }
+    }
+
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      loginStatus.textContent = 'Logging in...';
+      loginStatus.className = 'status';
+
+      try {
+        const { error } = await db.auth.signInWithPassword({ email, password });
+
+        if (error) {
+          loginStatus.textContent = error.message;
+          loginStatus.className = 'status error';
+        } else {
+          loginStatus.textContent = '';
+          showSection('admin-section');
+        }
+      } catch (err) {
+        loginStatus.textContent = 'Error: ' + err.message;
+        loginStatus.className = 'status error';
+      }
+    }
+
+    async function resetPassword() {
+      const email = document.getElementById('reset-email').value.trim();
+      forgotStatus.textContent = 'Sending link...';
+      forgotStatus.className = 'status';
+
+      try {
+        const { error } = await db.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin
+        });
+
+        if (error) {
+          forgotStatus.textContent = error.message;
+          forgotStatus.className = 'status error';
+        } else {
+          forgotStatus.textContent = 'Check your email for the reset link.';
+          forgotStatus.className = 'status success';
+        }
+      } catch (err) {
+        forgotStatus.textContent = 'Error: ' + err.message;
+        forgotStatus.className = 'status error';
+      }
+    }
+
+    async function logout() {
+      try {
+        const { error } = await db.auth.signOut();
+        if (error) throw error;
+        showSection('login-section');
+      } catch (err) {
+        uploadStatus.textContent = 'Logout error: ' + (err.message || 'Please try again.');
+        uploadStatus.className = 'status error';
+      }
+    }
+
+    async function upload() {
+      const title = document.getElementById('title').value.trim();
+      const content = document.getElementById('content').value.trim();
+      const btn = document.getElementById('save-btn');
+
+      if (!title || !content) {
+        uploadStatus.textContent = 'Please enter both a headline and content.';
+        uploadStatus.className = 'status error';
+        return;
+      }
+
+      btn.disabled = true;
+      uploadStatus.textContent = 'Saving...';
+      uploadStatus.className = 'status';
+
+      try {
+        const { error } = await db
+          .from('news')
+          .insert([{ title, content }]);
+
+        btn.disabled = false;
+
+        if (error) {
+          uploadStatus.textContent = 'Error: ' + error.message;
+          uploadStatus.className = 'status error';
+        } else {
+          uploadStatus.textContent = 'News published successfully!';
+          uploadStatus.className = 'status success';
+          document.getElementById('title').value = '';
+          document.getElementById('content').value = '';
+        }
+      } catch (err) {
+        btn.disabled = false;
+        uploadStatus.textContent = 'Error: ' + err.message;
+        uploadStatus.className = 'status error';
+      }
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
